@@ -15,7 +15,9 @@
     "dist:dir": "electron-builder --win --dir",
     "icons": "electron scripts/render-icons.js",
     "test": "node --test test/parsers.test.js",
-    "check-sources": "node scripts/check-sources.js"
+    "check-sources": "node scripts/check-sources.js",
+    "release": "electron-builder --win --publish always && node scripts/copy-exe.js",
+    "set-repo": "node scripts/set-repo.js"
   },
   "build": {
     "appId": "app.visoramenazas.desktop",
