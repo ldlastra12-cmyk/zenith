@@ -448,7 +448,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 
 /* ===================== iconos y logotipo ===================== */
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-.logo { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.25); flex: none; }
+.logo { width: 34px; height: 34px; flex: none; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
 svg.hz { width: 18px; height: 18px; flex: none; }
 .sum svg.hz { width: 18px; height: 18px; color: var(--c); }
 .tchip svg.hz { width: 13px; height: 13px; }
@@ -516,7 +516,7 @@ svg.hz { width: 18px; height: 18px; flex: none; }
 .ob-steps i.on { background: var(--accent); }
 .ob-step { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .ob-step p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.ob-logo { border-radius: 14px; box-shadow: var(--shadow-sm); }
+.ob-logo { filter: drop-shadow(0 4px 8px rgba(0,0,0,.25)); }
 .ob-points { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; }
 .ob-points li { display: flex; gap: 10px; align-items: flex-start; }
 .ob-points svg { width: 18px; height: 18px; color: var(--accent); margin-top: 1px; flex: none; }

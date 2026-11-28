@@ -78,8 +78,8 @@ Estructura: `main.js` (ventana, menú, IPC), `preload.js` (puente seguro), `lib/
 
 ## Iconos
 
-- Logotipo e icono de la app: `build/icon.svg` (copia en `src/assets/logo.svg`). Tras editarlo, `npm run icons`
-  regenera `build/icon.png` (1024 px, del que sale el .ico del ejecutable) y `src/assets/logo-256.png`.
+- Logotipo e icono de la app: globo en pixel art de `build/logo-fuente.png`. `npm run icons` le quita el fondo,
+  lo recorta y genera `build/icon.png` (1024 px, del que sale el .ico) y `src/assets/logo*.png`.
 - Iconos de amenazas: `src/assets/hazard-icons.svg` (24×24, trazo 2, estilo Lucide). Están integrados en
   `src/index.html`; si cambias el archivo, copia el bloque <svg> al principio del <body>.
 - Iconos de interfaz: Lucide.
