@@ -83,7 +83,7 @@
   }
   // Insignia: número si lo hay (magnitud, km/h, ha); si no, el icono del tipo.
   function fillBadge(el, e) {
-    if (/\d/.test(e.badge || "")) el.textContent = e.badge;
+    if (/\d/.test(e.badge || "") || !e.type) el.textContent = e.badge || "";
     else el.append(hzIcon(e.type));
   }
 
@@ -726,8 +726,9 @@
   function canNotify() { return $("a-on").checked && "Notification" in window && Notification.permission === "granted"; }
   function notify(title, body, tag, onClick, sticky) {
     if (!canNotify()) return;
-    const n = new Notification(title, { body, tag, requireInteraction: !!sticky });
+    const n = new Notification(title, { body, tag, requireInteraction: !!sticky, silent: true });
     n.onclick = () => { window.focus(); desktop?.focus(); onClick?.(); };
+    emit("alert", { title, body, tag, time: Date.now(), grave: !!sticky, onClick });
   }
   // Amenazas nuevas dentro de mi zona; la primera carga de cada tipo solo memoriza.
   const NEAR_LABEL = { fires: "Incendio", floods: "Inundación", volcanoes: "Volcán", cyclones: "Ciclón" };

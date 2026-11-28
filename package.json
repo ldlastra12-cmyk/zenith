@@ -1,11 +1,11 @@
 {
   "name": "visor-amenazas",
   "productName": "Visor de Amenazas",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Sismos, incendios, inundaciones y tsunamis en un solo mapa, con datos en vivo de USGS, NASA, GDACS y NOAA.",
   "main": "main.js",
   "author": "Visor de Amenazas",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "private": true,
   "scripts": {
     "postinstall": "node scripts/copy-vendor.js",
@@ -13,7 +13,9 @@
     "web": "node server.js",
     "dist": "electron-builder --win && node scripts/copy-exe.js",
     "dist:dir": "electron-builder --win --dir",
-    "icons": "electron scripts/render-icons.js"
+    "icons": "electron scripts/render-icons.js",
+    "test": "node --test test/parsers.test.js",
+    "check-sources": "node scripts/check-sources.js"
   },
   "build": {
     "appId": "app.visoramenazas.desktop",
@@ -73,5 +75,8 @@
   "allowScripts": {
     "electron@38.2.0": true,
     "electron-winstaller@5.4.0": true
+  },
+  "dependencies": {
+    "electron-updater": "6.8.12"
   }
 }

@@ -33,6 +33,7 @@ ciclones cada 30.
 
 - **Centro Sismológico Nacional (CSN)**: catálogo oficial de sismos de los últimos 7 días, combinado con el USGS
   (en Chile se usa el dato del CSN y se quitan los duplicados). Se puede desactivar en la capa de sismos.
+- **EE. UU.**: avisos oficiales del NWS (warning, watch y advisory) con sus polígonos.
 - **Dirección Meteorológica de Chile**: avisos, alertas y alarmas vigentes con sus zonas en el mapa (pestaña Clima),
   los que afectan a «Mi zona» y notificación cuando aparece uno nuevo sobre ella. Se leen del canal CAP que la DMC
   registró ante la Organización Meteorológica Mundial; se consulta cada 15 minutos.
@@ -80,6 +81,42 @@ Estructura: `main.js` (ventana, menú, IPC), `preload.js` (puente seguro), `lib/
 - Iconos de amenazas: `src/assets/hazard-icons.svg` (24×24, trazo 2, estilo Lucide). Están integrados en
   `src/index.html`; si cambias el archivo, copia el bloque <svg> al principio del <body>.
 - Iconos de interfaz: Lucide.
+
+## Segundo plano y alertas
+
+- Al cerrar la ventana la app sigue vigilando junto al reloj de Windows (se puede desactivar en Ajustes).
+  Para cerrarla del todo: clic derecho en su icono → Salir.
+- Opción «Iniciar con Windows» (arranca oculta, solo en la versión instalada).
+- Notificaciones de Windows con sonido para sismos fuertes, boletines de tsunami y amenazas o avisos
+  meteorológicos nuevos en tu zona. La campana de la barra superior guarda el historial.
+- Guía de bienvenida en el primer arranque (zona y alertas); se puede volver a ver en Ayuda.
+
+## Calidad
+
+```powershell
+npm test               # pruebas de los lectores de fuentes (sin red)
+npm run check-sources  # comprueba en vivo que las 12 fuentes responden
+```
+
+Los errores se guardan en `%APPDATA%Visor de Amenazaslogsisor.log` (Ayuda → Abrir registro de errores).
+Control de versiones con git (rama `main`).
+
+## Actualizaciones automáticas
+
+Están preparadas con `electron-updater` y se activan al añadir un destino de publicación en `package.json`
+(por ejemplo `"publish": { "provider": "github", "owner": "…", "repo": "…" }`) y publicar con el instalador.
+El ejecutable portable no se actualiza solo.
+
+## Privacidad
+
+La app no tiene cuentas ni servidor propio. Preferencias, zona y clave de FIRMS (cifrada) se guardan solo en el equipo.
+Cada servicio público consultado recibe la petición como un navegador (IP y zona consultada). Detalle completo en
+Ayuda → Privacidad, fuentes y licencias.
+
+## Licencia
+
+Código: todos los derechos reservados (`UNLICENSED`) hasta decidir una licencia. Componentes de terceros:
+Electron (MIT), MapLibre GL JS (BSD-3-Clause), Lucide (ISC), d3 (ISC), fuentes Inter, Space Grotesk y JetBrains Mono (OFL).
 
 ## Generar el instalador
 

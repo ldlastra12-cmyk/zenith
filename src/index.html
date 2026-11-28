@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Visor de Amenazas</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; worker-src blob:; child-src blob:; img-src 'self' data: blob:; connect-src 'self' blob: data: https://tiles.openfreemap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://www.gdacs.org https://www.ngdc.noaa.gov https://nominatim.openstreetmap.org https://api.open-meteo.com https://api.rainviewer.com https://tilecache.rainviewer.com wss://www.seismicportal.eu">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; worker-src blob:; child-src blob:; img-src 'self' data: blob:; connect-src 'self' blob: data: https://tiles.openfreemap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://www.gdacs.org https://www.ngdc.noaa.gov https://nominatim.openstreetmap.org https://api.open-meteo.com https://api.rainviewer.com https://tilecache.rainviewer.com https://mapservices.weather.noaa.gov wss://www.seismicportal.eu">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -63,6 +63,13 @@
         <span class="live-dot"></span>
         <span class="live-label" id="live-label">CONECTANDO</span>
         <span class="live-ago" id="live-ago"></span>
+      </div>
+      <div class="bell-wrap">
+        <button class="tb-btn" id="bell-btn" type="button" title="Historial de alertas" aria-label="Historial de alertas" aria-controls="bell-panel" aria-expanded="false"><i data-lucide="bell"></i><span class="bell-count" id="bell-count" hidden></span></button>
+        <div class="bell-panel" id="bell-panel" hidden>
+          <div class="bell-head"><b>Historial de alertas</b><button class="linkbtn" id="bell-clear" type="button">Vaciar</button></div>
+          <ol class="events" id="bell-list"></ol>
+        </div>
       </div>
       <button class="tb-btn" id="tl-open" type="button" title="Línea de tiempo de sismos (Ctrl+T)" aria-label="Línea de tiempo" aria-controls="timeline" aria-expanded="false"><i data-lucide="history"></i></button>
       <button class="tb-btn" id="proj-btn" type="button" title="Cambiar entre globo y mapa plano" aria-label="Cambiar proyección"><i data-lucide="globe"></i></button>
@@ -336,6 +343,16 @@
               <p class="src">Dirección Meteorológica de Chile</p>
             </div>
           </article>
+
+          <article class="layer layer-open">
+            <div class="layer-body wx-body">
+              <label class="check"><input type="checkbox" id="wx-nws" checked> <span><b>Avisos meteorológicos de EE. UU.</b> <span class="muted" id="nws-count"></span></span></label>
+              <div class="legend-row"><span class="chip chip-red">Warning</span><span class="chip chip-orange">Watch</span><span class="chip chip-yellow">Advisory</span></div>
+              <label class="check small"><input type="checkbox" id="wx-nws-marine"> Incluir avisos marítimos</label>
+              <ol class="events dmc-list" id="nws-list"></ol>
+              <p class="src">Servicio Meteorológico Nacional (NWS/NOAA)</p>
+            </div>
+          </article>
           <p class="src">Pronóstico: Open-Meteo · Radar: RainViewer</p>
           <p class="hint">Clic derecho en el mapa → «Pronóstico del tiempo aquí».</p>
         </section>
@@ -420,6 +437,13 @@
             <p class="hint">Sismos: canal en vivo del EMSC y USGS cada minuto. Boletines de tsunami cada 2 minutos. Incendios cada 10 minutos. Inundaciones, volcanes y ciclones cada 30 minutos.</p>
           </div>
 
+          <div class="set-group" id="bg-group">
+            <h2>Segundo plano</h2>
+            <label class="check"><input type="checkbox" id="bg-tray" checked> Al cerrar la ventana, seguir vigilando junto al reloj de Windows</label>
+            <label class="check"><input type="checkbox" id="bg-login"> Iniciar con Windows (en segundo plano)</label>
+            <p class="hint" id="bg-hint">Para cerrar la app del todo: clic derecho en su icono junto al reloj → Salir.</p>
+          </div>
+
           <div class="set-group">
             <h2>Alertas de escritorio</h2>
             <label class="check"><input type="checkbox" id="a-on"> Avisarme de sismos fuertes nuevos</label>
@@ -433,7 +457,8 @@
             <label class="check"><input type="checkbox" id="a-near"> Sismos solo dentro de mi zona</label>
             <label class="check"><input type="checkbox" id="a-other" checked> Incendios, inundaciones, volcanes, ciclones y avisos meteorológicos nuevos en mi zona</label>
             <p class="hint" id="home-text">Sin zona definida. Defínela en la pestaña «Mi zona».</p>
-            <p class="hint">Siempre avisa de alertas y advertencias oficiales de tsunami. Solo con la app abierta.</p>
+            <label class="check"><input type="checkbox" id="a-sound" checked> Sonido en las alertas</label>
+            <p class="hint">Siempre avisa de alertas y advertencias oficiales de tsunami. Funciona con la app abierta o junto al reloj.</p>
           </div>
 
           <div class="set-group" id="key-field">
@@ -449,6 +474,8 @@
           <div class="set-group">
             <h2>Datos</h2>
             <p class="hint">USGS, EMSC, CSN, NASA EONET y FIRMS, GDACS, NOAA, tsunami.gov, Dirección Meteorológica de Chile, Open-Meteo, RainViewer. Mapa: OpenFreeMap y OpenStreetMap. Herramienta informativa: ante una emergencia, sigue los avisos oficiales.</p>
+            <button class="linkbtn" id="open-legal" type="button"><i data-lucide="scale"></i>Privacidad, fuentes y licencias</button>
+            <button class="linkbtn" id="open-onboarding" type="button"><i data-lucide="sparkles"></i>Ver la guía de bienvenida</button>
             <button class="linkbtn danger" id="reset-prefs" type="button">Restablecer preferencias</button>
           </div>
         </section>
@@ -510,6 +537,81 @@
     </main>
   </div>
 
+  <!-- ===================== GUÍA DE BIENVENIDA ===================== -->
+  <div class="modal" id="onboarding" role="dialog" aria-modal="true" aria-labelledby="ob-title" hidden>
+    <div class="modal-card">
+      <div class="ob-steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+      <section class="ob-step" data-step="1">
+        <img src="assets/logo.svg" alt="" width="64" height="64" class="ob-logo">
+        <h2 id="ob-title">Bienvenido al Visor de Amenazas</h2>
+        <p>Sismos, incendios, inundaciones, tsunamis, volcanes, ciclones y el tiempo en un solo mapa, actualizados en tiempo real desde fuentes oficiales.</p>
+        <ul class="ob-points">
+          <li><svg class="hz" aria-hidden="true"><use href="#hz-quakes"/></svg>Los sismos aparecen segundos después de ocurrir.</li>
+          <li><i data-lucide="mouse-pointer-click"></i>Clic en cualquier punto para ver detalles; clic derecho para el pronóstico o analizar la zona.</li>
+          <li><i data-lucide="history"></i>La línea de tiempo reproduce los sismos del periodo.</li>
+        </ul>
+      </section>
+      <section class="ob-step" data-step="2" hidden>
+        <i data-lucide="map-pin" class="big-icon"></i>
+        <h2>¿Dónde estás?</h2>
+        <p>Con tu zona verás el tiempo, la actividad cercana y recibirás alertas solo de lo que te afecta.</p>
+        <form class="ob-search" id="ob-search">
+          <input type="search" id="ob-q" placeholder="Ciudad o comuna, por ejemplo «Valparaíso»" autocomplete="off" aria-label="Buscar mi zona">
+          <button class="btn" type="submit">Buscar</button>
+        </form>
+        <ul class="ob-results" id="ob-results"></ul>
+        <p class="hint" id="ob-zone">Puedes saltarte este paso y fijarla más tarde.</p>
+      </section>
+      <section class="ob-step" data-step="3" hidden>
+        <i data-lucide="bell-ring" class="big-icon"></i>
+        <h2>Alertas</h2>
+        <p>La app puede avisarte con una notificación de Windows y un sonido, incluso con la ventana cerrada.</p>
+        <label class="check"><input type="checkbox" id="ob-alerts" checked> Avisarme de sismos fuertes, tsunamis y amenazas en mi zona</label>
+        <label class="check"><input type="checkbox" id="ob-tray" checked> Seguir vigilando junto al reloj al cerrar la ventana</label>
+        <label class="check"><input type="checkbox" id="ob-login"> Iniciar con Windows</label>
+      </section>
+      <div class="modal-actions">
+        <button class="linkbtn" id="ob-skip" type="button">Omitir</button>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" id="ob-back" type="button" hidden>Atrás</button>
+        <button class="btn" id="ob-next" type="button">Empezar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PRIVACIDAD Y LICENCIAS ===================== -->
+  <div class="modal" id="legal" role="dialog" aria-modal="true" aria-labelledby="legal-title" hidden>
+    <div class="modal-card modal-wide">
+      <div class="modal-head"><h2 id="legal-title">Privacidad, fuentes y licencias</h2><button class="icon-btn" id="legal-close" type="button" aria-label="Cerrar"><i data-lucide="x"></i></button></div>
+      <div class="legal-body">
+        <h3>Privacidad</h3>
+        <p>La app no tiene cuentas ni envía datos tuyos a ningún servidor propio. Tus preferencias, tu zona y la clave de NASA FIRMS (cifrada) se guardan solo en este equipo. Para mostrar el mapa y los datos, la app consulta directamente los servicios públicos que se listan abajo; cada uno recibe la petición como cualquier navegador (dirección IP y la zona consultada). La búsqueda de lugares envía el texto que escribes a OpenStreetMap Nominatim.</p>
+        <h3>Fuentes de datos</h3>
+        <table class="legal-table">
+          <thead><tr><th>Fuente</th><th>Qué aporta</th><th>Condiciones</th></tr></thead>
+          <tbody>
+            <tr><td>USGS</td><td>Sismos, ShakeMap</td><td>Dominio público (EE. UU.)</td></tr>
+            <tr><td>EMSC</td><td>Sismos en tiempo real</td><td>Uso libre con atribución; datos preliminares</td></tr>
+            <tr><td>Centro Sismológico Nacional (U. de Chile)</td><td>Sismos de Chile</td><td>Datos públicos; citar la fuente</td></tr>
+            <tr><td>NASA EONET y FIRMS</td><td>Incendios, volcanes, inundaciones</td><td>Datos abiertos de NASA; FIRMS requiere clave gratuita</td></tr>
+            <tr><td>GDACS (ONU / Comisión Europea)</td><td>Inundaciones, volcanes, ciclones</td><td>Uso libre con atribución</td></tr>
+            <tr><td>NOAA NCEI y tsunami.gov</td><td>Tsunamis históricos y boletines oficiales</td><td>Dominio público (EE. UU.)</td></tr>
+            <tr><td>NWS (EE. UU.)</td><td>Avisos meteorológicos de EE. UU.</td><td>Dominio público (EE. UU.)</td></tr>
+            <tr><td>Dirección Meteorológica de Chile</td><td>Avisos, alertas y alarmas</td><td>Canal CAP público registrado ante la OMM</td></tr>
+            <tr><td>Open-Meteo</td><td>Pronóstico, presión, viento</td><td>CC BY 4.0; gratis solo para uso no comercial</td></tr>
+            <tr><td>RainViewer</td><td>Radar de lluvia</td><td>Gratis con atribución visible</td></tr>
+            <tr><td>OpenFreeMap / OpenStreetMap</td><td>Mapa base</td><td>ODbL; atribución en el mapa</td></tr>
+            <tr><td>OpenStreetMap Nominatim</td><td>Búsqueda de lugares</td><td>Máx. 1 consulta por segundo</td></tr>
+          </tbody>
+        </table>
+        <h3>Software de terceros</h3>
+        <p>Electron (MIT), MapLibre GL JS (BSD-3-Clause), Lucide (ISC), d3-contour y d3-array (ISC), fuentes Inter, Space Grotesk y JetBrains Mono (SIL OFL 1.1).</p>
+        <h3>Aviso</h3>
+        <p>Herramienta informativa. Los datos pueden llegar con retraso o contener errores de las fuentes. Ante una emergencia, sigue siempre las indicaciones de las autoridades de protección civil de tu país.</p>
+      </div>
+    </div>
+  </div>
+
   <footer class="statusbar" aria-label="Estado">
     <span class="net" id="net"><i></i><span id="net-text">En línea</span></span>
     <span id="coords" class="coords">—</span>
@@ -529,5 +631,8 @@
 <script src="weather.js"></script>
 <script src="zone.js"></script>
 <script src="chile.js"></script>
+<script src="shared/nws.js"></script>
+<script src="nws.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>

@@ -91,10 +91,12 @@
     const h = VA.home;
     $("zone-chile").hidden = !(h && h.lat <= -16.5 && h.lat >= -57 && h.lng >= -80 && h.lng <= -65);
     const mine = h ? VA.chileAlertsAt(h.lat, h.lng) : [];
-    $("zone-alerts").hidden = !mine.length;
+    const us = h && VA.nwsZoneItems ? VA.nwsZoneItems(h.lat, h.lng) : [];
+    $("zone-alerts").hidden = !mine.length && !us.length;
     const ol = $("zone-alerts-list");
     ol.textContent = "";
     mine.forEach((a) => ol.append(item(a)));
+    us.forEach((li) => ol.append(li));
   }
   function notifyZone() {
     const h = VA.home;
@@ -118,6 +120,7 @@
     VA.clickable("va-dmc", (f) => { const a = alerts.find((x) => x.n === f.properties.n); return a && html(a); }, 1);
   });
   VA.on("restyle", draw);
+  VA.on("zone-alerts", renderZone);
   VA.on("home", () => { renderZone(); store.set("dmc-seen-init", ""); notifyZone(); });
   VA.task("avisos-dmc", load, 15 * 60e3);
 })();

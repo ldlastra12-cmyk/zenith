@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>urn:oid:2.49.0.0.152.0.2026.11.27.18.55.25</identifier>
+  <sent>2026-11-27T16:00:07-03:00</sent>
+  <msgType>Alert</msgType>
+  <info>
+    <event>Probables Tormentas Eléctricas</event>
+    <severity>Minor</severity>
+    <onset>2026-11-28T12:00:00-03:00</onset>
+    <expires>2026-11-28T23:59:59-03:00</expires>
+    <headline>Probables Tormentas Eléctricas en cordillera de Valparaíso</headline>
+    <description>Asociadas con chubascos aislados</description>
+    <web>https://archivos.meteochile.gob.cl/portaldmc/AAA/doc/evento_A650_2026.php</web>
+    <area>
+      <areaDesc>Valparaíso: Cordillera</areaDesc>
+      <polygon>-32.05,-70.65 -32.02,-70.73 -32.10,-70.75 -32.05,-70.65</polygon>
+    </area>
+  </info>
+</alert>

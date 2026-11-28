@@ -485,3 +485,55 @@ svg.hz { width: 18px; height: 18px; flex: none; }
 .mk-home svg { width: 100%; height: 100%; display: block; }
 /* marcadores en la cara oculta del globo: ocultos */
 .maplibregl-marker-covered { visibility: hidden; }
+
+/* ===================== campana, modales, guía ===================== */
+.bell-wrap { position: relative; }
+#bell-btn { position: relative; }
+.bell-count {
+  position: absolute; top: 3px; right: 3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  background: var(--red); color: #fff; font: 700 10px/16px var(--f-mono); text-align: center; border: 2px solid var(--panel);
+  box-sizing: content-box;
+}
+.bell-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 380px; max-height: 460px; overflow-y: auto;
+  background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 8px;
+}
+.bell-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 8px; font-size: 13px; }
+
+.modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: rgba(5, 10, 15, .55); backdrop-filter: blur(3px); }
+.modal-card {
+  width: min(520px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; background: var(--raised); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 26px 28px 20px; display: flex; flex-direction: column; gap: 14px;
+  animation: toastin .2s ease-out;
+}
+.modal-wide { width: min(760px, 100%); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.modal-head h2, .ob-step h2 { font: 700 20px/1.2 var(--f-display); margin: 0; }
+.modal-actions { display: flex; align-items: center; gap: 10px; padding-top: 6px; }
+.modal-actions .spacer { flex: 1; }
+.ob-steps { display: flex; gap: 6px; }
+.ob-steps i { width: 26px; height: 4px; border-radius: 2px; background: var(--line); }
+.ob-steps i.on { background: var(--accent); }
+.ob-step { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.ob-step p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.ob-logo { border-radius: 14px; box-shadow: var(--shadow-sm); }
+.ob-points { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; }
+.ob-points li { display: flex; gap: 10px; align-items: flex-start; }
+.ob-points svg { width: 18px; height: 18px; color: var(--accent); margin-top: 1px; flex: none; }
+.ob-points li:first-child svg { color: var(--q3); }
+.ob-search { display: flex; gap: 8px; width: 100%; }
+.ob-search input { flex: 1; font: inherit; font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; }
+.ob-results { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 2px; }
+.ob-results button { all: unset; box-sizing: border-box; width: 100%; padding: 8px 10px; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; }
+.ob-results button:hover, .ob-results button:focus-visible { background: var(--hover); }
+.ob-results small { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-results .msg { color: var(--muted); font-size: 13px; padding: 6px 10px; }
+.ob-step .check { font-size: 14px; }
+
+.legal-body { display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.55; }
+.legal-body h3 { font: 600 11px var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 10px 0 0; }
+.legal-body p { margin: 0; }
+.legal-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.legal-table th { text-align: left; font: 600 10px var(--f-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 4px 6px; }
+.legal-table td { padding: 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.legal-table td:first-child { font-weight: 600; white-space: nowrap; }

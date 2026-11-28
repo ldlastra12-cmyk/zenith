@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#">
+  <title>TSUNAMI INFORMATION STATEMENT NUMBER 1</title>
+  <entry>
+    <title>VANUATU REGION</title><updated>2026-11-23T02:49:16Z</updated>
+    <geo:lat>-13.546</geo:lat>
+    <geo:long>172.279</geo:long>
+    <summary type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml">
+      <strong>Category:</strong> Information<br/><strong>Bulletin Issue Time: </strong> 2026.11.23 02:49:16 UTC <br/><strong>Preliminary Magnitude: </strong>6.5(Mwp)<br/>
+    </div></summary>
+    <link rel="alternate" title="Bulletin" href="https://www.tsunami.gov/events/PHEB/2026/11/23/x/WEGM42.txt" type="application/xml" />
+  </entry>
+  <entry>
+    <title>OFF COAST OF CENTRAL CHILE</title><updated>2026-11-24T10:00:00Z</updated>
+    <geo:lat>-33.1</geo:lat>
+    <geo:long>-72.4</geo:long>
+    <summary type="xhtml"><div><strong>Category:</strong> Warning<br/><strong>Preliminary Magnitude: </strong>8.1(Mwp)<br/></div></summary>
+    <link rel="alternate" href="http://inseguro.example/bulletin.txt" />
+  </entry>
+</feed>

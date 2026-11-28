@@ -1,5 +1,5 @@
 // Proceso principal de Electron: ventana, menú, ajustes persistentes y proxy de NASA FIRMS.
-const { app, BrowserWindow, Menu, ipcMain, shell, dialog, nativeTheme, safeStorage, net, screen, nativeImage } = require("electron");
+const { app, BrowserWindow, Menu, ipcMain, shell, dialog, nativeTheme, safeStorage, net, screen, nativeImage, Tray, Notification } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
@@ -8,17 +8,37 @@ const LOGO = path.join(__dirname, "src", "assets", "logo-256.png");
 const isDev = !app.isPackaged;
 let win = null;
 
+let tray = null;
+const startHidden = process.argv.includes("--hidden");
+
 // ---------- instancia única ----------
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => {
-    if (!win) return;
-    if (win.isMinimized()) win.restore();
-    win.focus();
-  });
+  app.on("second-instance", () => showWindow());
 }
 app.setAppUserModelId(APP_ID); // necesario para notificaciones nativas en Windows
+app.on("before-quit", () => { app.isQuitting = true; });
+
+// ---------- registro de errores (userData/logs/visor.log, rotación a 1 MB) ----------
+const logDir = () => path.join(app.getPath("userData"), "logs");
+function log(level, msg) {
+  try {
+    fs.mkdirSync(logDir(), { recursive: true });
+    const f = path.join(logDir(), "visor.log");
+    if (fs.existsSync(f) && fs.statSync(f).size > 1024 * 1024) fs.renameSync(f, f + ".1");
+    fs.appendFileSync(f, `${new Date().toISOString()} [${level}] ${String(msg).slice(0, 2000)}\n`);
+  } catch { /* sin disco */ }
+}
+process.on("uncaughtException", (e) => log("main", e.stack || e.message));
+process.on("unhandledRejection", (e) => log("main", e?.stack || String(e)));
+
+function showWindow() {
+  if (!win) { createWindow(true); return; }
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
 
 // ---------- ajustes en disco ----------
 const file = (name) => path.join(app.getPath("userData"), name);
@@ -28,7 +48,37 @@ function readJSON(name, fallback) {
 function writeJSON(name, data) {
   try { fs.writeFileSync(file(name), JSON.stringify(data, null, 2)); } catch (e) { console.error(e); }
 }
-const settings = readJSON("settings.json", { theme: "system", firmsKeyEnc: null, firmsKeyPlain: null });
+const settings = readJSON("settings.json", {
+  theme: "system", firmsKeyEnc: null, firmsKeyPlain: null,
+  closeToTray: true, startWithWindows: false, trayHintShown: false,
+});
+
+// ---------- segundo plano ----------
+function applyLoginItem() {
+  if (isDev) return; // en desarrollo no se registra electron.exe en el inicio de Windows
+  const exe = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+  app.setLoginItemSettings({ openAtLogin: !!settings.startWithWindows, path: exe, args: ["--hidden"] });
+}
+function buildTray() {
+  if (tray) return;
+  tray = new Tray(nativeImage.createFromPath(LOGO).resize({ width: 16, height: 16, quality: "best" }));
+  tray.setToolTip("Visor de Amenazas · vigilando en segundo plano");
+  const menu = () => Menu.buildFromTemplate([
+    { label: "Abrir Visor de Amenazas", click: showWindow },
+    { label: "Actualizar datos", click: () => win?.webContents.send("menu:refresh") },
+    { type: "separator" },
+    { label: "Seguir en segundo plano al cerrar", type: "checkbox", checked: settings.closeToTray,
+      click: (i) => { settings.closeToTray = i.checked; writeJSON("settings.json", settings); win?.webContents.send("bg:changed", bgState()); } },
+    { label: "Iniciar con Windows", type: "checkbox", checked: settings.startWithWindows, enabled: !isDev,
+      click: (i) => { settings.startWithWindows = i.checked; writeJSON("settings.json", settings); applyLoginItem(); win?.webContents.send("bg:changed", bgState()); } },
+    { type: "separator" },
+    { label: "Salir", click: () => { app.isQuitting = true; app.quit(); } },
+  ]);
+  tray.setContextMenu(menu());
+  tray.on("click", showWindow);
+  tray.rebuild = () => tray.setContextMenu(menu());
+}
+const bgState = () => ({ closeToTray: settings.closeToTray, startWithWindows: settings.startWithWindows, canAutostart: !isDev });
 
 function getFirmsKey() {
   if (process.env.FIRMS_MAP_KEY) return process.env.FIRMS_MAP_KEY.trim();
@@ -76,7 +126,7 @@ function trackWindowState(w) {
 }
 
 // ---------- ventana ----------
-function createWindow() {
+function createWindow(forceShow) {
   const s = loadWindowState();
   win = new BrowserWindow({
     x: s.x, y: s.y, width: s.width, height: s.height,
@@ -91,12 +141,27 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       spellcheck: false,
+      backgroundThrottling: false, // sigue vigilando aunque la ventana esté oculta
     },
   });
   if (s.maximized) win.maximize();
   trackWindowState(win);
-  win.once("ready-to-show", () => win.show());
-  win.webContents.on("console-message", (e) => { if (isDev && e.level === "error") console.error("[interfaz]", e.message); });
+  win.once("ready-to-show", () => { if (forceShow || !startHidden) win.show(); });
+  win.webContents.on("console-message", (e) => {
+    if (e.level === "error") { log("interfaz", e.message); if (isDev) console.error("[interfaz]", e.message); }
+  });
+  win.webContents.on("render-process-gone", (_e, d) => log("interfaz", `proceso de la interfaz terminado: ${d.reason}`));
+  // Cerrar la ventana la oculta y la app sigue vigilando junto al reloj (si está activado).
+  win.on("close", (e) => {
+    if (app.isQuitting || !settings.closeToTray || process.env.VISOR_SCREENSHOT) return;
+    e.preventDefault();
+    win.hide();
+    if (!settings.trayHintShown && Notification.isSupported()) {
+      new Notification({ title: "Visor de Amenazas sigue vigilando", body: "La app quedó junto al reloj de Windows y te avisará de las alertas. Para cerrarla del todo: clic derecho en su icono → Salir.", icon: LOGO }).show();
+      settings.trayHintShown = true;
+      writeJSON("settings.json", settings);
+    }
+  });
 
   // Prueba de humo en desarrollo: VISOR_SCREENSHOT=ruta.png guarda una captura a los 15 s y cierra.
   if (isDev && process.env.VISOR_SCREENSHOT) {
@@ -195,6 +260,11 @@ function buildMenu() {
           ],
         },
         { type: "separator" },
+        { label: "Privacidad, fuentes y licencias", click: () => send("menu:legal") },
+        { label: "Buscar actualizaciones…", click: () => checkUpdates(true) },
+        { label: "Abrir registro de errores", click: () => { fs.mkdirSync(logDir(), { recursive: true }); shell.openPath(logDir()); } },
+        { label: "Ver la guía de bienvenida", click: () => send("menu:onboarding") },
+        { type: "separator" },
         {
           label: "Acerca de Visor de Amenazas",
           click: () => dialog.showMessageBox(win, {
@@ -226,7 +296,52 @@ function setTheme(value) {
 }
 ipcMain.handle("theme:get", () => settings.theme);
 ipcMain.handle("theme:set", (_e, value) => setTheme(value));
-ipcMain.handle("app:focus", () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+ipcMain.handle("app:focus", () => showWindow());
+ipcMain.handle("bg:get", () => bgState());
+ipcMain.handle("bg:set", (_e, patch) => {
+  if (typeof patch?.closeToTray === "boolean") settings.closeToTray = patch.closeToTray;
+  if (typeof patch?.startWithWindows === "boolean") settings.startWithWindows = patch.startWithWindows;
+  writeJSON("settings.json", settings);
+  applyLoginItem();
+  tray?.rebuild();
+  return bgState();
+});
+ipcMain.handle("log:write", (_e, msg) => log("interfaz", msg));
+ipcMain.handle("update:install", () => { if (autoUpdater) { app.isQuitting = true; autoUpdater.quitAndInstall(); } });
+
+// ---------- actualización automática ----------
+// Funciona con el instalador (NSIS) cuando la app se publica con «publish» en package.json
+// (por ejemplo GitHub Releases). El ejecutable portable no se actualiza solo.
+let autoUpdater = null;
+function setupUpdates() {
+  if (isDev || process.env.PORTABLE_EXECUTABLE_FILE) return;
+  try { ({ autoUpdater } = require("electron-updater")); } catch { return; }
+  autoUpdater.logger = { info: (m) => log("update", m), warn: (m) => log("update", m), error: (m) => log("update", m), debug() {} };
+  autoUpdater.autoDownload = true;
+  autoUpdater.on("update-downloaded", (info) => {
+    win?.webContents.send("update:ready", info.version);
+    tray?.setToolTip(`Visor de Amenazas · versión ${info.version} lista para instalar`);
+  });
+  checkUpdates(false);
+  setInterval(() => checkUpdates(false), 6 * 3600e3);
+}
+async function checkUpdates(manual) {
+  const notConfigured = "Las actualizaciones automáticas se activarán cuando la app se publique (por ejemplo en GitHub Releases) y se instale con el instalador.";
+  if (!autoUpdater) {
+    if (manual) dialog.showMessageBox(win, { type: "info", title: "Actualizaciones", message: `Versión instalada: ${app.getVersion()}`, detail: isDev ? "En modo desarrollo no se buscan actualizaciones." : process.env.PORTABLE_EXECUTABLE_FILE ? "El ejecutable portable no se actualiza solo: descarga la versión nueva o usa el instalador." : notConfigured });
+    return;
+  }
+  try {
+    const r = await autoUpdater.checkForUpdates();
+    if (manual) {
+      const v = r?.updateInfo?.version;
+      dialog.showMessageBox(win, { type: "info", title: "Actualizaciones", message: v && v !== app.getVersion() ? `Descargando la versión ${v}…` : `Tienes la última versión (${app.getVersion()}).` });
+    }
+  } catch (e) {
+    log("update", e.message);
+    if (manual) dialog.showMessageBox(win, { type: "info", title: "Actualizaciones", message: `Versión instalada: ${app.getVersion()}`, detail: /app-update\.yml|publish/i.test(e.message) ? notConfigured : "No se pudo comprobar ahora. Revisa la conexión e inténtalo más tarde." });
+  }
+}
 
 // Búsqueda de lugares con Nominatim (OpenStreetMap). Su política pide identificar la aplicación
 // y no hacer más de una petición por segundo.
@@ -364,7 +479,11 @@ ipcMain.handle("firms:fetch", async (_e, { source, days, bbox }) => {
 app.whenReady().then(() => {
   nativeTheme.themeSource = settings.theme;
   buildMenu();
+  if (!process.env.VISOR_SCREENSHOT) buildTray();
+  applyLoginItem();
   createWindow();
-  app.on("activate", () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
+  setupUpdates();
+  log("app", `inicio v${app.getVersion()}${startHidden ? " (en segundo plano)" : ""}`);
+  app.on("activate", () => { if (!BrowserWindow.getAllWindows().length) createWindow(true); });
 });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });

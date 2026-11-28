@@ -1,0 +1,14 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": { "prod_type": "Wind Advisory", "sig": "Y", "phenom": "WI", "expiration": "2099-01-01T00:00:00-05:00", "issuance": "2026-11-27T21:00:00-05:00", "url": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.aaa" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-100, 40], [-99, 40], [-99, 41], [-100, 41], [-100, 40]]] } },
+    { "type": "Feature", "properties": { "prod_type": "Tornado Warning", "sig": "W", "phenom": "TO", "expiration": "2099-01-01T00:00:00-05:00", "issuance": "2026-11-27T21:00:00-05:00", "url": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.bbb" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-97, 35], [-96, 35], [-96, 36], [-97, 36], [-97, 35]]] } },
+    { "type": "Feature", "properties": { "prod_type": "Small Craft Advisory", "sig": "Y", "expiration": "2099-01-01T00:00:00-05:00" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-70, 40], [-69, 40], [-69, 41], [-70, 40]]] } },
+    { "type": "Feature", "properties": { "prod_type": "Flood Warning", "sig": "W", "expiration": "2099-01-01T00:00:00-05:00" }, "geometry": null },
+    { "type": "Feature", "properties": { "prod_type": "Heat Advisory", "sig": "Y", "expiration": "2000-01-01T00:00:00-05:00" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-110, 33], [-109, 33], [-109, 34], [-110, 33]]] } }
+  ]
+}
