@@ -1,0 +1,77 @@
+{
+  "name": "visor-amenazas",
+  "productName": "Visor de Amenazas",
+  "version": "3.1.0",
+  "description": "Sismos, incendios, inundaciones y tsunamis en un solo mapa, con datos en vivo de USGS, NASA, GDACS y NOAA.",
+  "main": "main.js",
+  "author": "Visor de Amenazas",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "postinstall": "node scripts/copy-vendor.js",
+    "start": "electron .",
+    "web": "node server.js",
+    "dist": "electron-builder --win && node scripts/copy-exe.js",
+    "dist:dir": "electron-builder --win --dir",
+    "icons": "electron scripts/render-icons.js"
+  },
+  "build": {
+    "appId": "app.visoramenazas.desktop",
+    "productName": "Visor de Amenazas",
+    "copyright": "Datos: USGS, NASA EONET/FIRMS, GDACS, NOAA NCEI",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Visor de Amenazas",
+      "artifactName": "Visor-de-Amenazas-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Visor-de-Amenazas-${version}-portable.${ext}"
+    }
+  },
+  "devDependencies": {
+    "@fontsource/inter": "5.1.0",
+    "@fontsource/jetbrains-mono": "5.1.0",
+    "@fontsource/space-grotesk": "5.1.0",
+    "d3-array": "3.2.4",
+    "d3-contour": "4.0.2",
+    "electron": "38.2.0",
+    "electron-builder": "26.0.12",
+    "lucide": "1.70.0",
+    "maplibre-gl": "5.24.1"
+  },
+  "allowScripts": {
+    "electron@38.2.0": true,
+    "electron-winstaller@5.4.0": true
+  }
+}
