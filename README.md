@@ -1,4 +1,6 @@
-# Visor de Amenazas
+# Zenith
+
+**Visor de amenazas naturales en tiempo real.**
 
 Aplicación de escritorio para Windows que reúne en un solo mapa, **en tiempo real**, las amenazas naturales y el tiempo.
 
@@ -98,7 +100,7 @@ npm test               # pruebas de los lectores de fuentes (sin red)
 npm run check-sources  # comprueba en vivo que las 12 fuentes responden
 ```
 
-Los errores se guardan en `%APPDATA%Visor de Amenazaslogsisor.log` (Ayuda → Abrir registro de errores).
+Los errores se guardan en `%APPDATA%Zenithlogszenith.log` (Ayuda → Abrir registro de errores).
 Control de versiones con git (rama `main`).
 
 ## Actualizaciones automáticas
@@ -124,7 +126,7 @@ Electron (MIT), MapLibre GL JS (BSD-3-Clause), Lucide (ISC), d3 (ISC), fuentes I
 npm run dist
 ```
 
-Crea en `dist/` el instalador y el ejecutable portable, y copia este último como `Visor de Amenazas.exe`
+Crea en `dist/` el instalador y el ejecutable portable, y copia este último como `Zenith.exe`
 en la raíz del proyecto para abrirlo con doble clic.
 
 Si falla con *Cannot create symbolic link*, activa el **Modo de desarrollador** de Windows o extrae a mano la caché

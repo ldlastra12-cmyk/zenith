@@ -3,7 +3,21 @@ const { app, BrowserWindow, Menu, ipcMain, shell, dialog, nativeTheme, safeStora
 const path = require("path");
 const fs = require("fs");
 
+// Identificador interno estable (no cambia con el nombre visible, para no duplicar la instalación).
 const APP_ID = "app.visoramenazas.desktop";
+
+// Migración: la app se llamaba «Visor de Amenazas». La primera vez que arranca como Zenith copia
+// ajustes, zona, preferencias y clave de FIRMS a su carpeta nueva (sin cachés ni registros).
+try {
+  const oldDir = path.join(app.getPath("appData"), "Visor de Amenazas");
+  const newDir = app.getPath("userData");
+  if (oldDir !== newDir && fs.existsSync(path.join(oldDir, "settings.json")) && !fs.existsSync(path.join(newDir, "settings.json"))) {
+    fs.cpSync(oldDir, newDir, {
+      recursive: true, force: false, errorOnExist: false,
+      filter: (src) => !/[\\/](Cache|Code Cache|GPUCache|DawnCache|DawnGraphiteCache|DawnWebGPUCache|Crashpad|logs|blob_storage)([\\/]|$)/i.test(src),
+    });
+  }
+} catch { /* sin datos anteriores */ }
 const LOGO = path.join(__dirname, "src", "assets", "logo-256.png");
 const isDev = !app.isPackaged;
 let win = null;
@@ -20,12 +34,12 @@ if (!app.requestSingleInstanceLock()) {
 app.setAppUserModelId(APP_ID); // necesario para notificaciones nativas en Windows
 app.on("before-quit", () => { app.isQuitting = true; });
 
-// ---------- registro de errores (userData/logs/visor.log, rotación a 1 MB) ----------
+// ---------- registro de errores (userData/logs/zenith.log, rotación a 1 MB) ----------
 const logDir = () => path.join(app.getPath("userData"), "logs");
 function log(level, msg) {
   try {
     fs.mkdirSync(logDir(), { recursive: true });
-    const f = path.join(logDir(), "visor.log");
+    const f = path.join(logDir(), "zenith.log");
     if (fs.existsSync(f) && fs.statSync(f).size > 1024 * 1024) fs.renameSync(f, f + ".1");
     fs.appendFileSync(f, `${new Date().toISOString()} [${level}] ${String(msg).slice(0, 2000)}\n`);
   } catch { /* sin disco */ }
@@ -62,9 +76,9 @@ function applyLoginItem() {
 function buildTray() {
   if (tray) return;
   tray = new Tray(nativeImage.createFromPath(LOGO).resize({ width: 16, height: 16, quality: "best" }));
-  tray.setToolTip("Visor de Amenazas · vigilando en segundo plano");
+  tray.setToolTip("Zenith · vigilando en segundo plano");
   const menu = () => Menu.buildFromTemplate([
-    { label: "Abrir Visor de Amenazas", click: showWindow },
+    { label: "Abrir Zenith", click: showWindow },
     { label: "Actualizar datos", click: () => win?.webContents.send("menu:refresh") },
     { type: "separator" },
     { label: "Seguir en segundo plano al cerrar", type: "checkbox", checked: settings.closeToTray,
@@ -131,7 +145,7 @@ function createWindow(forceShow) {
   win = new BrowserWindow({
     x: s.x, y: s.y, width: s.width, height: s.height,
     minWidth: 900, minHeight: 600,
-    title: "Visor de Amenazas",
+    title: "Zenith",
     icon: LOGO,
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#0d1318" : "#eef1f4",
     show: false,
@@ -157,7 +171,7 @@ function createWindow(forceShow) {
     e.preventDefault();
     win.hide();
     if (!settings.trayHintShown && Notification.isSupported()) {
-      new Notification({ title: "Visor de Amenazas sigue vigilando", body: "La app quedó junto al reloj de Windows y te avisará de las alertas. Para cerrarla del todo: clic derecho en su icono → Salir.", icon: LOGO }).show();
+      new Notification({ title: "Zenith sigue vigilando", body: "La app quedó junto al reloj de Windows y te avisará de las alertas. Para cerrarla del todo: clic derecho en su icono → Salir.", icon: LOGO }).show();
       settings.trayHintShown = true;
       writeJSON("settings.json", settings);
     }
@@ -266,11 +280,11 @@ function buildMenu() {
         { label: "Ver la guía de bienvenida", click: () => send("menu:onboarding") },
         { type: "separator" },
         {
-          label: "Acerca de Visor de Amenazas",
+          label: "Acerca de Zenith",
           click: () => dialog.showMessageBox(win, {
-            type: "none", title: "Acerca de", message: `Visor de Amenazas ${app.getVersion()}`,
+            type: "none", title: "Acerca de", message: `Zenith ${app.getVersion()}`,
             icon: nativeImage.createFromPath(LOGO).resize({ width: 96, height: 96, quality: "best" }),
-            detail: "Sismos, incendios, inundaciones, tsunamis, volcanes, ciclones y el tiempo en un solo mapa, en tiempo real.\n\n" +
+            detail: "Visor de amenazas naturales en tiempo real: sismos, incendios, inundaciones, tsunamis, volcanes, ciclones y el tiempo en un solo mapa.\n\n" +
               "Datos: USGS, EMSC, Centro Sismológico Nacional, NASA EONET y FIRMS, GDACS, NOAA NCEI, tsunami.gov, " +
               "Dirección Meteorológica de Chile, Open-Meteo y RainViewer.\n" +
               "Mapa: OpenFreeMap y colaboradores de OpenStreetMap.\n\n" +
@@ -320,7 +334,7 @@ function setupUpdates() {
   autoUpdater.autoDownload = true;
   autoUpdater.on("update-downloaded", (info) => {
     win?.webContents.send("update:ready", info.version);
-    tray?.setToolTip(`Visor de Amenazas · versión ${info.version} lista para instalar`);
+    tray?.setToolTip(`Zenith · versión ${info.version} lista para instalar`);
   });
   checkUpdates(false);
   setInterval(() => checkUpdates(false), 6 * 3600e3);
@@ -355,7 +369,7 @@ ipcMain.handle("geo:search", async (_e, q) => {
   try {
     const url = "https://nominatim.openstreetmap.org/search?" +
       new URLSearchParams({ q, format: "jsonv2", limit: "6", "accept-language": "es" });
-    const r = await net.fetch(url, { headers: { "User-Agent": `VisorDeAmenazas/${app.getVersion()} (aplicación de escritorio)` } });
+    const r = await net.fetch(url, { headers: { "User-Agent": `Zenith/${app.getVersion()} (aplicación de escritorio)` } });
     if (!r.ok) return { ok: false, error: `HTTP ${r.status}` };
     const data = await r.json();
     return { ok: true, results: data.map(({ display_name, lat, lon, boundingbox }) => ({ display_name, lat, lon, boundingbox })) };
@@ -372,7 +386,7 @@ ipcMain.handle("geo:reverse", async (_e, { lat, lng }) => {
   try {
     const url = "https://nominatim.openstreetmap.org/reverse?" +
       new URLSearchParams({ lat: String(lat), lon: String(lng), format: "jsonv2", zoom: "10", "accept-language": "es" });
-    const r = await net.fetch(url, { headers: { "User-Agent": `VisorDeAmenazas/${app.getVersion()} (aplicación de escritorio)` } });
+    const r = await net.fetch(url, { headers: { "User-Agent": `Zenith/${app.getVersion()} (aplicación de escritorio)` } });
     if (!r.ok) return { ok: false, error: `HTTP ${r.status}` };
     const d = await r.json();
     return { ok: true, name: d.display_name || "" };
@@ -386,7 +400,7 @@ const { fetchWarnings } = require("./lib/tsunami-feed");
 ipcMain.handle("tsunami:warnings", async () => {
   try {
     const entries = await fetchWarnings(async (url) => {
-      const r = await net.fetch(url, { headers: { "User-Agent": `VisorDeAmenazas/${app.getVersion()} (aplicación de escritorio)` } });
+      const r = await net.fetch(url, { headers: { "User-Agent": `Zenith/${app.getVersion()} (aplicación de escritorio)` } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.text();
     });
@@ -398,7 +412,7 @@ ipcMain.handle("tsunami:warnings", async () => {
 
 // Fuentes oficiales de Chile (CSN y Dirección Meteorológica), sin CORS.
 const chile = require("./lib/chile");
-const UA = () => `VisorDeAmenazas/${app.getVersion()} (aplicación de escritorio)`;
+const UA = () => `Zenith/${app.getVersion()} (aplicación de escritorio)`;
 async function fetchText(url) {
   const r = await net.fetch(url, { headers: { "User-Agent": UA() } });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);

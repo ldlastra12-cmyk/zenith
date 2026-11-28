@@ -1,4 +1,4 @@
-/* Visor de Amenazas · línea de tiempo de sismos
+/* Zenith · línea de tiempo de sismos
  * Reproduce el periodo cargado. El filtrado y el desvanecimiento se hacen con expresiones de
  * MapLibre (en la GPU): «Rastro» destella y desvanece; «Acumulado» deja todo a la vista.
  */

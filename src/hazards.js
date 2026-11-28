@@ -1,4 +1,4 @@
-/* Visor de Amenazas · amenazas
+/* Zenith · amenazas
  * Sismos en tiempo real (canal en vivo del EMSC + USGS cada minuto + CSN de Chile), ShakeMap,
  * incendios (EONET o FIRMS), inundaciones, tsunamis (boletines oficiales, avisos del USGS y
  * registro histórico opcional), volcanes y ciclones. Todo como capas vectoriales de MapLibre.
@@ -220,7 +220,7 @@
   $("a-test").addEventListener("click", async () => {
     if (!(await VA.ensurePermission())) return toast("Las notificaciones están bloqueadas.");
     const top = [...quakes].sort((a, b) => b.mag - a.mag)[0];
-    new Notification(top ? `Sismo M${top.mag.toFixed(1)}` : "Visor de Amenazas", { body: top ? top.place : "Las notificaciones funcionan." });
+    new Notification(top ? `Sismo M${top.mag.toFixed(1)}` : "Zenith", { body: top ? top.place : "Las notificaciones funcionan." });
   });
 
   // ---------- ShakeMap ----------

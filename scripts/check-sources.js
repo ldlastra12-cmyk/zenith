@@ -1,6 +1,6 @@
 // Comprueba en vivo que todas las fuentes de datos responden: npm run check-sources
 // (Nominatim no se consulta para respetar su política de uso.)
-const UA = { "User-Agent": "VisorDeAmenazas/check (comprobacion de fuentes)" };
+const UA = { "User-Agent": "Zenith/check (comprobacion de fuentes)" };
 const chile = require("../lib/chile");
 const { fetchWarnings } = require("../lib/tsunami-feed");
 const { URL_WWA, parseNws } = require("../src/shared/nws");

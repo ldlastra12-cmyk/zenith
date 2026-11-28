@@ -1,4 +1,4 @@
-/* Visor de Amenazas · clima (MapLibre)
+/* Zenith · clima (MapLibre)
  * Malla de pronóstico de Open-Meteo del área visible (ahora → +48 h): mapa de color como imagen
  * reproyectada, isobaras con etiquetas sobre la línea, centros A/B, viento con partículas que siguen
  * al mapa, radar de RainViewer y pronóstico de 5 días en cualquier punto.

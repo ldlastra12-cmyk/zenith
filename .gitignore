@@ -1,7 +1,7 @@
 node_modules/
 dist/
 src/vendor/
-/Visor de Amenazas.exe
+/Zenith.exe
 *.log
 .DS_Store
 Thumbs.db

@@ -1,4 +1,4 @@
-/* Visor de Amenazas · Mi zona y exportación
+/* Zenith · Mi zona y exportación
  * - Pestaña «Mi zona»: nombre del lugar, tiempo actual y 5 días, actividad dentro del radio.
  * - Exportar la lista de eventos a CSV (Excel).
  * - Informe PDF de mi zona.

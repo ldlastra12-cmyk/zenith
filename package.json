@@ -1,10 +1,10 @@
 {
-  "name": "visor-amenazas",
-  "productName": "Visor de Amenazas",
-  "version": "3.2.0",
-  "description": "Sismos, incendios, inundaciones y tsunamis en un solo mapa, con datos en vivo de USGS, NASA, GDACS y NOAA.",
+  "name": "zenith",
+  "productName": "Zenith",
+  "version": "3.3.0",
+  "description": "Zenith: visor de amenazas naturales en tiempo real. Sismos, incendios, inundaciones, tsunamis, volcanes, ciclones y clima en un solo mapa.",
   "main": "main.js",
-  "author": "Visor de Amenazas",
+  "author": "ldlastra12-cmyk",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "app.visoramenazas.desktop",
-    "productName": "Visor de Amenazas",
+    "productName": "Zenith",
     "copyright": "Datos: USGS, NASA EONET/FIRMS, GDACS, NOAA NCEI",
     "directories": {
       "output": "dist",
@@ -56,17 +56,17 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Visor de Amenazas",
-      "artifactName": "Visor-de-Amenazas-Setup-${version}.${ext}"
+      "shortcutName": "Zenith",
+      "artifactName": "Zenith-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "Visor-de-Amenazas-${version}-portable.${ext}"
+      "artifactName": "Zenith-${version}-portable.${ext}"
     },
     "publish": [
       {
         "provider": "github",
         "owner": "ldlastra12-cmyk",
-        "repo": "visor-amenazas",
+        "repo": "zenith",
         "releaseType": "release"
       }
     ]
@@ -91,7 +91,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/ldlastra12-cmyk/visor-amenazas.git"
+    "url": "https://github.com/ldlastra12-cmyk/zenith.git"
   },
-  "homepage": "https://github.com/ldlastra12-cmyk/visor-amenazas"
+  "homepage": "https://github.com/ldlastra12-cmyk/zenith"
 }

@@ -1,4 +1,4 @@
-/* Visor de Amenazas · avisos meteorológicos oficiales de EE. UU. (NWS)
+/* Zenith · avisos meteorológicos oficiales de EE. UU. (NWS)
  * Polígonos del servicio de mapas de NOAA (WWA), colores oficiales del NWS por significado,
  * lista en la pestaña Clima, avisos que afectan a «Mi zona» y notificación de los nuevos.
  */

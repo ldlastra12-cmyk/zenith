@@ -1,4 +1,4 @@
-/* Visor de Amenazas · Chile
+/* Zenith · Chile
  * Avisos, alertas y alarmas meteorológicas de la Dirección Meteorológica de Chile (CAP 1.2):
  * zonas en el mapa, lista en la pestaña Clima, avisos que afectan a «Mi zona» y notificación
  * cuando aparece uno nuevo sobre ella.

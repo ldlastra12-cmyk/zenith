@@ -1,4 +1,4 @@
-// Servidor local del Visor de Amenazas Naturales.
+// Servidor local de Zenith (versión web).
 // Sirve los archivos estáticos y hace de proxy para NASA FIRMS (que no permite CORS).
 // Uso:  node server.js            (puerto 8000)
 //       set FIRMS_MAP_KEY=tu_clave & node server.js   (opcional: clave por defecto)
@@ -12,7 +12,7 @@ const chile = require("./lib/chile");
 const csnCache = new Map();
 // Descarga un texto identificando la app (tsunami.gov rechaza peticiones anónimas).
 const getText = (url) => new Promise((ok, ko) => {
-  https.get(url, { timeout: 20000, headers: { "User-Agent": "VisorDeAmenazas/2.1 (web local)" } }, (up) => {
+  https.get(url, { timeout: 20000, headers: { "User-Agent": "Zenith/2.1 (web local)" } }, (up) => {
     if (up.statusCode !== 200) { up.resume(); return ko(new Error(`HTTP ${up.statusCode}`)); }
     let b = ""; up.setEncoding("utf8");
     up.on("data", (c) => (b += c));
@@ -87,6 +87,6 @@ http.createServer((req, res) => {
     send(res, 200, data, TYPES[path.extname(file)] || "application/octet-stream");
   });
 }).listen(PORT, () => {
-  console.log(`Visor de amenazas en http://localhost:${PORT}`);
+  console.log(`Zenith en http://localhost:${PORT}`);
   console.log(ENV_KEY ? "FIRMS: usando FIRMS_MAP_KEY del entorno." : "FIRMS: introduce tu MAP_KEY en la interfaz.");
 });

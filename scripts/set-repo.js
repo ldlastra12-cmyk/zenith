@@ -2,7 +2,7 @@
 // Uso: node scripts/set-repo.js <usuario> [nombre-del-repositorio]
 const fs = require("fs");
 const path = require("path");
-const [owner, repo = "visor-amenazas"] = process.argv.slice(2);
+const [owner, repo = "zenith"] = process.argv.slice(2);
 if (!owner || !/^[A-Za-z0-9-]+$/.test(owner) || !/^[A-Za-z0-9._-]+$/.test(repo)) {
   console.error("Uso: node scripts/set-repo.js <usuario-de-github> [nombre-del-repositorio]");
   process.exit(1);

@@ -1,4 +1,4 @@
-/* Visor de Amenazas · extras
+/* Zenith · extras
  * Segundo plano (icono junto al reloj, inicio con Windows), sonido de alerta, historial de alertas,
  * guía de bienvenida, privacidad y licencias, aviso de actualización y registro de errores.
  */

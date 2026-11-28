@@ -1,4 +1,4 @@
-/* Visor de Amenazas · núcleo
+/* Zenith · núcleo
  * Mapa vectorial (MapLibre GL + OpenFreeMap) con globo 3D, registro de capas que sobrevive a los
  * cambios de estilo, popups y tooltips, lista «En vivo», resumen, avisos en pantalla, búsqueda,
  * menú contextual, Mi zona, caché sin conexión y tareas periódicas.
