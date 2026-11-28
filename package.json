@@ -61,7 +61,15 @@
     },
     "portable": {
       "artifactName": "Visor-de-Amenazas-${version}-portable.${ext}"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ldlastra12-cmyk",
+        "repo": "visor-amenazas",
+        "releaseType": "release"
+      }
+    ]
   },
   "devDependencies": {
     "@fontsource/inter": "5.1.0",
@@ -80,5 +88,10 @@
   },
   "dependencies": {
     "electron-updater": "6.8.12"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ldlastra12-cmyk/visor-amenazas.git"
+  },
+  "homepage": "https://github.com/ldlastra12-cmyk/visor-amenazas"
 }
